@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+    <name>PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS</name>
+    <author>Cybersalt</author>
+    <creationDate>November 2026</creationDate>
+    <copyright>Copyright (C) 2026 Cybersalt. All rights reserved.</copyright>
+    <license>GNU General Public License version 2 or later</license>
+    <authorEmail>support@cybersalt.com</authorEmail>
+    <authorUrl>https://cybersalt.com</authorUrl>
+    <version>1.0.0</version>
+    <description>PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_XML_DESCRIPTION</description>
+    <changelogurl>https://www.cybersalt.com/index.php?option=com_csreleasemanager&amp;task=api.changelogxml&amp;format=raw&amp;element=csloginregistrationredirects</changelogurl>
+
+    <namespace path="src">Cybersalt\Plugin\System\CsLoginRegistrationRedirects</namespace>
+
+    <scriptfile>script.php</scriptfile>
+
+    <files>
+        <folder plugin="csloginregistrationredirects">services</folder>
+        <folder>src</folder>
+        <filename>integrity.json</filename>
+    </files>
+
+    <languages folder="language">
+        <language tag="en-GB">en-GB/plg_system_csloginregistrationredirects.ini</language>
+        <language tag="en-GB">en-GB/plg_system_csloginregistrationredirects.sys.ini</language>
+    </languages>
+
+    <updateservers>
+        <server type="extension" priority="1" name="CS Login &amp; Registration Redirects Updates">https://www.cybersalt.com/index.php?option=com_csreleasemanager&amp;task=api.updatexml&amp;format=raw&amp;element=csloginregistrationredirects</server>
+    </updateservers>
+
+    <config>
+        <fields name="params" addfieldprefix="Cybersalt\Plugin\System\CsLoginRegistrationRedirects\Field">
+
+            <fieldset name="registration" label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELDSET_REG_LABEL">
+
+                <field
+                    name="reg_enabled"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_ENABLED_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_ENABLED_DESC"
+                    default="0"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="reg_redirect_type"
+                    type="list"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_TYPE_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_TYPE_DESC"
+                    default="url"
+                    validate="options"
+                    showon="reg_enabled:1"
+                >
+                    <option value="url">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_TYPE_URL</option>
+                    <option value="menu">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_TYPE_MENU</option>
+                    <option value="article">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_TYPE_ARTICLE</option>
+                </field>
+
+                <field
+                    name="reg_redirect_url"
+                    type="text"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_URL_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_URL_DESC"
+                    default="/"
+                    filter="string"
+                    size="60"
+                    showon="reg_enabled:1[AND]reg_redirect_type:url"
+                />
+
+                <field
+                    name="reg_redirect_menu"
+                    type="menuitem"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_MENU_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_MENU_DESC"
+                    clientid="0"
+                    published="1"
+                    showon="reg_enabled:1[AND]reg_redirect_type:menu"
+                />
+
+                <field
+                    name="reg_redirect_article"
+                    type="sql"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_ARTICLE_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_ARTICLE_DESC"
+                    default="0"
+                    query="SELECT a.id, CONCAT(IFNULL(c.title, '–'), ' / ', a.title) AS title FROM #__content AS a LEFT JOIN #__categories AS c ON c.id = a.catid WHERE a.state = 1 ORDER BY c.title, a.title"
+                    key_field="id"
+                    value_field="title"
+                    showon="reg_enabled:1[AND]reg_redirect_type:article"
+                >
+                    <option value="0">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_ARTICLE_NONE</option>
+                </field>
+
+                <field
+                    name="reg_show_message"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_MSG_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_REG_MSG_DESC"
+                    default="1"
+                    showon="reg_enabled:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="reg_custom_message"
+                    type="text"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_CUSTOM_MSG_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_CUSTOM_MSG_DESC"
+                    hint="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_MSG_REG_DEFAULT"
+                    default=""
+                    filter="string"
+                    size="60"
+                    showon="reg_enabled:1[AND]reg_show_message:1"
+                />
+
+            </fieldset>
+
+            <fieldset name="basic">
+
+                <field
+                    name="integrity"
+                    type="Integrity"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_INTEGRITY_LABEL"
+                    lists="plugins/system/csloginregistrationredirects/integrity.json"
+                    product="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS"
+                />
+
+            </fieldset>
+
+            <fieldset name="hikashop" label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELDSET_HIKA_LABEL">
+
+                <field
+                    name="hika_note"
+                    type="note"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_HIKA_NOTE"
+                    class="alert alert-info"
+                />
+
+                <field
+                    name="hika_enabled"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_ENABLED_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_ENABLED_DESC"
+                    default="0"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="hika_redirect_type"
+                    type="list"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_TYPE_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_TYPE_DESC"
+                    default="menu"
+                    validate="options"
+                    showon="hika_enabled:1"
+                >
+                    <option value="menu">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_TYPE_MENU</option>
+                    <option value="url">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_TYPE_URL</option>
+                    <option value="article">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_TYPE_ARTICLE</option>
+                </field>
+
+                <field
+                    name="hika_redirect_menu"
+                    type="menuitem"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_MENU_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_MENU_DESC"
+                    clientid="0"
+                    published="1"
+                    showon="hika_enabled:1[AND]hika_redirect_type:menu"
+                >
+                    <option value="">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_HIKA_MENU_JOOMLA_LOGIN</option>
+                </field>
+
+                <field
+                    name="hika_redirect_url"
+                    type="text"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_URL_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_URL_DESC"
+                    default="/"
+                    filter="string"
+                    size="60"
+                    showon="hika_enabled:1[AND]hika_redirect_type:url"
+                />
+
+                <field
+                    name="hika_redirect_article"
+                    type="sql"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_ARTICLE_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_ARTICLE_DESC"
+                    default="0"
+                    query="SELECT a.id, CONCAT(IFNULL(c.title, '–'), ' / ', a.title) AS title FROM #__content AS a LEFT JOIN #__categories AS c ON c.id = a.catid WHERE a.state = 1 ORDER BY c.title, a.title"
+                    key_field="id"
+                    value_field="title"
+                    showon="hika_enabled:1[AND]hika_redirect_type:article"
+                >
+                    <option value="0">PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_ARTICLE_NONE</option>
+                </field>
+
+                <field
+                    name="hika_apply_to_products"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_APPLY_PRODUCTS_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_APPLY_PRODUCTS_DESC"
+                    default="1"
+                    showon="hika_enabled:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="hika_apply_to_categories"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_APPLY_CATEGORIES_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_APPLY_CATEGORIES_DESC"
+                    default="1"
+                    showon="hika_enabled:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="hika_show_message"
+                    type="radio"
+                    layout="joomla.form.field.radio.switcher"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_MSG_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_HIKA_MSG_DESC"
+                    default="1"
+                    showon="hika_enabled:1"
+                >
+                    <option value="0">JNO</option>
+                    <option value="1">JYES</option>
+                </field>
+
+                <field
+                    name="hika_custom_message"
+                    type="text"
+                    label="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_CUSTOM_MSG_LABEL"
+                    description="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_FIELD_CUSTOM_MSG_DESC"
+                    hint="PLG_SYSTEM_CSLOGINREGISTRATIONREDIRECTS_MSG_HIKA_DEFAULT"
+                    default=""
+                    filter="string"
+                    size="60"
+                    showon="hika_enabled:1[AND]hika_show_message:1"
+                />
+
+            </fieldset>
+
+        </fields>
+    </config>
+</extension>
